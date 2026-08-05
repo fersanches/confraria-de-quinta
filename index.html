@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="config.js"></script>
 <style>
   :root{
     --brasa:#C8802D;
@@ -291,30 +292,9 @@
 
 <script>
 /* =====================================================================
-   1. CONFIGURAÇÃO — é só isto que você precisa mexer
+   1. CONFIGURAÇÃO
    ===================================================================== */
-const CONFIG = {
-  nomeGrupo: "Confraria de Quinta",
-  logoUrl: "logo.png",  // arquivo no mesmo repositório, ao lado do index.html
-  mensalidade: 45,
-
-  // Saldo já em caixa antes deste portal existir (meses anteriores).
-  // Entra direto na conta do saldo, somado ao que os lançamentos mostram.
-  saldoInicial: 2240,
-
-  // Dados para pagamento da mensalidade, mostrados na seção "Como pagar".
-  pixChave: "9c9e7f4b-2321-4d97-83b9-dce87dad5f89",
-  pixTitular: "PicPay — Fernando Sanches",
-
-  // Link do Google Maps do espaço de festas.
-  localizacaoUrl: "https://maps.app.goo.gl/g2F3XFA6XpAoWhxQ9?g_st=iw",
-  localizacaoNome: "Espaço de festas",
-
-  // No Google Sheets: Arquivo > Compartilhar > Publicar na web > escolha a aba > CSV.
-  // Cole aqui as duas URLs geradas. Enquanto estiverem vazias, a página mostra dados de exemplo.
-  csvEntradas: "",      // aba Lançamentos: data,membro,mes_ref,valor,comprovante
-  csvDespesas: "",      // aba Despesas:    data,descricao,categoria,valor,comprovante
-};
+// Vem do config.js, carregado no <head>. Edite lá, não aqui.
 
 /* =====================================================================
    2. UTILITÁRIOS
