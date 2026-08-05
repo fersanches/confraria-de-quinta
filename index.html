@@ -87,6 +87,26 @@
   }
   .cartao small{display:block;color:var(--cinza);font-size:13px;margin-top:6px;font-family:"Inter Tight",sans-serif}
 
+  /* ---------- pagamento ---------- */
+  .pagamento{padding:8px 0 40px}
+  .pagamento-grade{
+    display:grid;gap:12px;margin-top:4px;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  }
+  .pagamento-cartao p{font-size:20px}
+  .pagamento-pix .pix-chave{
+    font-size:14px;word-break:break-all;line-height:1.4;
+  }
+  .botao-copiar,.botao-link{
+    display:inline-block;margin-top:12px;padding:8px 14px;
+    border-radius:8px;border:1px solid var(--linha);
+    font-family:"Inter Tight",sans-serif;font-size:13px;font-weight:600;
+    background:var(--carvao);color:var(--papel);
+    text-decoration:none;cursor:pointer;
+  }
+  .botao-copiar:hover,.botao-link:hover{background:var(--brasa-esc)}
+  .botao-copiar.copiado{background:var(--brasa)}
+
   /* ---------- seções ---------- */
   section{padding:44px 0}
   .cabeca{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 18px}
@@ -122,6 +142,7 @@
   .quadro:focus-visible{outline:2px solid var(--carvao);outline-offset:2px}
   .legenda{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0 0;font-size:13px;color:var(--cinza)}
   .legenda i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:7px}
+  .grade-nota{color:var(--cinza);font-size:13px;margin:14px 0 0;max-width:56ch}
 
   /* ---------- contas ---------- */
   table.contas{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
@@ -200,6 +221,31 @@
     </div>
   </div>
 
+  <section class="pagamento">
+    <div class="cabeca">
+      <h2>Como pagar</h2>
+      <span>Pix, todo mês</span>
+    </div>
+    <div class="pagamento-grade">
+      <div class="cartao pagamento-cartao">
+        <h3>Valor</h3>
+        <p id="pagValor">R$ 0,00</p>
+        <small>por pessoa, todo mês</small>
+      </div>
+      <div class="cartao pagamento-cartao pagamento-pix">
+        <h3>Chave Pix</h3>
+        <p class="pix-chave" id="pixChave">—</p>
+        <small id="pixTitular">—</small>
+        <button type="button" class="botao-copiar" id="botaoCopiarPix">Copiar chave</button>
+      </div>
+      <div class="cartao pagamento-cartao">
+        <h3>Onde é</h3>
+        <p class="localizacao-nome" id="localizacaoNome">—</p>
+        <a class="botao-link" id="localizacaoLink" href="#" target="_blank" rel="noopener">Abrir no Google Maps</a>
+      </div>
+    </div>
+  </section>
+
   <section>
     <div class="cabeca">
       <h2>Quem já pagou</h2>
@@ -213,6 +259,7 @@
       <span><i style="background:#fff;border:1px dashed #CFC8C0"></i>Em aberto</span>
       <span><i style="background:#F4F2EE"></i>Ainda não venceu</span>
     </p>
+    <p class="grade-nota" id="gradeNota"></p>
   </section>
 
   <section>
@@ -251,10 +298,22 @@ const CONFIG = {
   logoUrl: "logo.png",  // arquivo no mesmo repositório, ao lado do index.html
   mensalidade: 45,
 
+  // Saldo já em caixa antes deste portal existir (meses anteriores).
+  // Entra direto na conta do saldo, somado ao que os lançamentos mostram.
+  saldoInicial: 2240,
+
+  // Dados para pagamento da mensalidade, mostrados na seção "Como pagar".
+  pixChave: "9c9e7f4b-2321-4d97-83b9-dce87dad5f89",
+  pixTitular: "PicPay — Fernando Sanches",
+
+  // Link do Google Maps do espaço de festas.
+  localizacaoUrl: "https://maps.app.goo.gl/g2F3XFA6XpAoWhxQ9?g_st=iw",
+  localizacaoNome: "Espaço de festas",
+
   // No Google Sheets: Arquivo > Compartilhar > Publicar na web > escolha a aba > CSV.
   // Cole aqui as duas URLs geradas. Enquanto estiverem vazias, a página mostra dados de exemplo.
-  csvEntradas: "https://docs.google.com/spreadsheets/d/e/2PACX-1vStQVTGRCKIzH3cT6HO7EA57ZPczkLG2C45p7QJA01UOeYbsITj36MQwfG0VhCIkU3keIf33k9WX1rB/pub?gid=703767224&single=true&output=csv",      // aba Lançamentos: data,membro,mes_ref,valor,comprovante
-  csvDespesas: "https://docs.google.com/spreadsheets/d/e/2PACX-1vStQVTGRCKIzH3cT6HO7EA57ZPczkLG2C45p7QJA01UOeYbsITj36MQwfG0VhCIkU3keIf33k9WX1rB/pub?gid=1129015843&single=true&output=csv",      // aba Despesas:    data,descricao,categoria,valor,comprovante
+  csvEntradas: "",      // aba Lançamentos: data,membro,mes_ref,valor,comprovante
+  csvDespesas: "",      // aba Despesas:    data,descricao,categoria,valor,comprovante
 };
 
 /* =====================================================================
@@ -347,7 +406,7 @@ function render({entradas, despesas, exemplo}){
 
   const totalEntradas = entradas.reduce((s,l) => s + paraNumero(l.valor), 0);
   const totalDespesas = despesas.reduce((s,l) => s + paraNumero(l.valor), 0);
-  const saldo = totalEntradas - totalDespesas;
+  const saldo = CONFIG.saldoInicial + totalEntradas - totalDespesas;
 
   document.getElementById("saldo").textContent = BRL(saldo);
   document.getElementById("arrecadado").textContent = BRL(totalEntradas);
@@ -356,6 +415,24 @@ function render({entradas, despesas, exemplo}){
   document.getElementById("despesasNota").textContent = despesas.length + " saídas comprovadas";
   document.getElementById("mensalidade").textContent = BRL(CONFIG.mensalidade);
   document.getElementById("mensalidadeNota").textContent = "por pessoa, todo mês";
+
+  document.getElementById("pagValor").textContent = BRL(CONFIG.mensalidade);
+  document.getElementById("pixChave").textContent = CONFIG.pixChave;
+  document.getElementById("pixTitular").textContent = CONFIG.pixTitular;
+  document.getElementById("localizacaoNome").textContent = CONFIG.localizacaoNome;
+  document.getElementById("localizacaoLink").href = CONFIG.localizacaoUrl;
+
+  const botaoPix = document.getElementById("botaoCopiarPix");
+  botaoPix.addEventListener("click", () => {
+    navigator.clipboard.writeText(CONFIG.pixChave).then(() => {
+      botaoPix.textContent = "Chave copiada!";
+      botaoPix.classList.add("copiado");
+      setTimeout(() => {
+        botaoPix.textContent = "Copiar chave";
+        botaoPix.classList.remove("copiado");
+      }, 2000);
+    });
+  });
 
   // --- eixos da grade
   const refs = [...new Set(entradas.map(l => l.mes_ref))].sort();
@@ -370,8 +447,10 @@ function render({entradas, despesas, exemplo}){
   document.getElementById("mesCorrenteNota").textContent = "pagaram " + rotuloMes(refMes);
   document.getElementById("periodo").textContent =
     rotuloMes(refs[0]) + " a " + rotuloMes(refs[refs.length-1]) + " · " + membros.length + " pessoas";
+  document.getElementById("gradeNota").textContent =
+    "O controle mês a mês começa em " + rotuloMes(refs[0]) + ". Pagamentos anteriores a isso já estão refletidos no saldo inicial, sem registro individual por comprovante.";
   document.getElementById("saldoNota").textContent =
-    "Depois de pagar o espaço, é o que está reservado para a festa de fim de ano.";
+    "Inclui " + BRL(CONFIG.saldoInicial) + " já em caixa antes deste portal, mais o que os lançamentos abaixo mostram.";
 
   // --- grade tipo toalha xadrez
   const t = document.getElementById("toalha");
