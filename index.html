@@ -364,12 +364,15 @@ function lerCSV(url){
 
 async function carregar(){
   if (!CONFIG.csvEntradas || !CONFIG.csvDespesas) return {...dadosExemplo(), exemplo:true};
-  const [entradas, despesas] = await Promise.all([
-    lerCSV(CONFIG.csvEntradas), lerCSV(CONFIG.csvDespesas)
+  const [entradas, despesas, membrosCsv] = await Promise.all([
+    lerCSV(CONFIG.csvEntradas),
+    lerCSV(CONFIG.csvDespesas),
+    CONFIG.csvMembros ? lerCSV(CONFIG.csvMembros) : Promise.resolve(null)
   ]);
   return {
     entradas: entradas.filter(l => l.membro && l.mes_ref),
     despesas: despesas.filter(l => l.descricao),
+    membrosCsv,
     exemplo: false
   };
 }
@@ -377,7 +380,7 @@ async function carregar(){
 /* =====================================================================
    5. RENDERIZAÇÃO
    ===================================================================== */
-function render({entradas, despesas, exemplo}){
+function render({entradas, despesas, membrosCsv, exemplo}){
   document.title = "Portal da Transparência — " + CONFIG.nomeGrupo;
   document.getElementById("nomeGrupo").textContent = CONFIG.nomeGrupo;
   if (CONFIG.logoUrl) document.getElementById("logo").innerHTML =
@@ -416,8 +419,15 @@ function render({entradas, despesas, exemplo}){
 
   // --- eixos da grade
   const refs = [...new Set(entradas.map(l => l.mes_ref))].sort();
-  const membros = [...new Set(entradas.map(l => l.membro.trim()))]
-    .sort((a,b) => a.localeCompare(b,"pt-BR"));
+  const doCsvMembros = (membrosCsv || [])
+    .filter(l => l.apelido && String(l.ativo).trim().toLowerCase() === "sim")
+    .map(l => l.apelido.trim());
+  const membros = (doCsvMembros.length
+      ? doCsvMembros
+      : (CONFIG.membrosAtivosReserva && CONFIG.membrosAtivosReserva.length
+          ? [...CONFIG.membrosAtivosReserva]
+          : [...new Set(entradas.map(l => l.membro.trim()))])
+    ).sort((a,b) => a.localeCompare(b,"pt-BR"));
   const pagos = new Set(entradas.map(l => l.membro.trim() + "|" + l.mes_ref));
   const agora = refAtual();
   const refMes = refs.includes(agora) ? agora : refs[refs.length-1];
