@@ -35,7 +35,7 @@ const CONFIG = {
 
   // No Google Sheets: Arquivo > Compartilhar > Publicar na web > escolha a aba > CSV.
   // Cole aqui as três URLs geradas. Enquanto estiverem vazias, a página mostra dados de exemplo.
-  csvEntradas: "",      // aba Lançamentos:      data,membro,mes_ref,valor,comprovante
-  csvDespesas: "",      // aba Despesas:         data,descricao,categoria,valor,comprovante
-  csvMembros: "",       // aba auxiliar Público: apelido,ativo  (nunca a aba Membros crua — ver RUNBOOK)
+  csvEntradas: "https://docs.google.com/spreadsheets/d/e/2PACX-1vStQVTGRCKIzH3cT6HO7EA57ZPczkLG2C45p7QJA01UOeYbsITj36MQwfG0VhCIkU3keIf33k9WX1rB/pub?gid=703767224&single=true&output=csv",      // aba Lançamentos:      data,membro,mes_ref,valor,comprovante
+  csvDespesas: "https://docs.google.com/spreadsheets/d/e/2PACX-1vStQVTGRCKIzH3cT6HO7EA57ZPczkLG2C45p7QJA01UOeYbsITj36MQwfG0VhCIkU3keIf33k9WX1rB/pub?gid=1129015843&single=true&output=csv",      // aba Despesas:         data,descricao,categoria,valor,comprovante
+  csvMembros: "https://docs.google.com/spreadsheets/d/e/2PACX-1vStQVTGRCKIzH3cT6HO7EA57ZPczkLG2C45p7QJA01UOeYbsITj36MQwfG0VhCIkU3keIf33k9WX1rB/pub?gid=1582153784&single=true&output=csv",       // aba auxiliar Público: apelido,ativo  (nunca a aba Membros crua — ver RUNBOOK)
 };
