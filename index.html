@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal da Transparência — Churrasco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+  :root{
+    --brasa:#C8802D;
+    --brasa-esc:#A5651F;
+    --carvao:#1B1B1B;
+    --papel:#FAF7F2;
+    --tinta:#1B1B1B;
+    --dourado:#A5651F;
+    --cinza:#6E6862;
+    --linha:#E5DFD5;
+    --raio:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--papel);
+    color:var(--carvao);
+    font-family:"Inter Tight",system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* ---------- cabeçalho ---------- */
+  .topo{background:var(--carvao);color:var(--papel);padding:28px 0 24px}
+  .topo-linha{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo{
+    width:76px;height:76px;flex:none;border-radius:50%;
+    background:var(--papel);color:var(--carvao);
+    display:grid;place-items:center;
+    font-family:"Archivo Black",sans-serif;font-size:24px;
+    overflow:hidden;
+  }
+  .logo img{width:100%;height:100%;object-fit:cover}
+  .marca{font-family:"Archivo Black",sans-serif;font-size:clamp(26px,5vw,40px);line-height:1;letter-spacing:-.01em;margin:0}
+  .sobrescrito{
+    font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.16em;
+    text-transform:uppercase;color:#B9B2AA;margin:0 0 6px
+  }
+  .lema{
+    font-size:14px;letter-spacing:.02em;color:var(--brasa);margin:6px 0 0;font-weight:500
+  }
+  .xadrez{
+    height:14px;
+    background:
+      repeating-conic-gradient(var(--brasa) 0% 25%, var(--papel) 0% 50%) 0 0/28px 28px;
+  }
+
+  /* ---------- painel ---------- */
+  .painel{padding:40px 0 8px}
+  .saldo-rotulo{
+    font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--cinza);margin:0 0 4px
+  }
+  .saldo{
+    font-family:"Archivo Black",sans-serif;
+    font-size:clamp(44px,10vw,76px);line-height:1;margin:0;
+    color:var(--tinta);font-variant-numeric:tabular-nums;
+  }
+  .saldo-nota{color:var(--cinza);font-size:14px;margin:10px 0 0;max-width:44ch}
+  .cartoes{
+    display:grid;gap:12px;margin:28px 0 0;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  }
+  .cartao{
+    border:1px solid var(--linha);border-radius:var(--raio);
+    background:#fff;padding:16px 18px;
+  }
+  .cartao h3{
+    font-family:"DM Mono",monospace;font-weight:400;font-size:11px;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--cinza);margin:0 0 8px
+  }
+  .cartao p{
+    font-family:"DM Mono",monospace;font-weight:500;
+    font-size:24px;margin:0;font-variant-numeric:tabular-nums
+  }
+  .cartao small{display:block;color:var(--cinza);font-size:13px;margin-top:6px;font-family:"Inter Tight",sans-serif}
+
+  /* ---------- seções ---------- */
+  section{padding:44px 0}
+  .cabeca{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+  .cabeca h2{font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em}
+  .cabeca span{color:var(--cinza);font-size:14px}
+
+  /* ---------- toalha (grade de pagamentos) ---------- */
+  .rolagem{overflow-x:auto;border:1px solid var(--linha);border-radius:var(--raio);background:#fff}
+  table.toalha{border-collapse:collapse;width:100%;font-size:14px}
+  table.toalha th,table.toalha td{padding:0;text-align:center}
+  table.toalha thead th{
+    font-family:"DM Mono",monospace;font-weight:400;font-size:11px;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--cinza);
+    padding:12px 6px;border-bottom:1px solid var(--linha);white-space:nowrap
+  }
+  table.toalha th.nome{
+    position:sticky;left:0;background:#fff;z-index:2;
+    text-align:left;padding-left:16px;padding-right:16px;
+    font-family:"Inter Tight",sans-serif;font-size:14px;font-weight:500;
+    color:var(--carvao);letter-spacing:0;text-transform:none;white-space:nowrap;
+    border-right:1px solid var(--linha)
+  }
+  table.toalha thead th.nome{color:var(--cinza);font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  table.toalha tbody tr:nth-child(even) th.nome{background:#FCFBF9}
+  table.toalha tbody tr:nth-child(even) td{background:#FCFBF9}
+  .quadro{
+    width:30px;height:30px;margin:5px auto;border-radius:5px;
+    border:1px solid var(--linha);background:#fff;display:block
+  }
+  .quadro.pago{background:var(--brasa);border-color:var(--brasa-esc)}
+  .quadro.aberto{background:#fff;border:1px dashed #CFC8C0}
+  .quadro.futuro{background:#F4F2EE;border-color:#EDEAE4}
+  .quadro:focus-visible{outline:2px solid var(--carvao);outline-offset:2px}
+  .legenda{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0 0;font-size:13px;color:var(--cinza)}
+  .legenda i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:7px}
+
+  /* ---------- contas ---------- */
+  table.contas{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
+  table.contas th{
+    text-align:left;font-family:"DM Mono",monospace;font-weight:400;font-size:11px;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--cinza);
+    padding:12px 16px;border-bottom:1px solid var(--linha)
+  }
+  table.contas td{padding:13px 16px;border-bottom:1px solid var(--linha)}
+  table.contas tr:last-child td{border-bottom:none}
+  td.valor,th.valor{text-align:right;font-family:"DM Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .etiqueta{
+    display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;
+    background:#F1EEE8;color:var(--cinza)
+  }
+  .etiqueta.aluguel{background:#EFE9DF;color:var(--tinta)}
+  .etiqueta.festa{background:#F3E7D3;color:var(--dourado)}
+  a.recibo{color:var(--brasa);text-decoration:none;border-bottom:1px solid rgba(165,101,31,.35);font-size:14px}
+  a.recibo:hover{border-bottom-color:var(--brasa)}
+
+  /* ---------- rodapé ---------- */
+  footer{border-top:1px solid var(--linha);padding:28px 0 48px;color:var(--cinza);font-size:13px}
+  footer p{margin:0 0 6px}
+  .aviso{
+    background:#FFF8E8;border:1px solid #F0E2BF;border-radius:var(--raio);
+    padding:14px 16px;margin:0 0 28px;font-size:14px;color:#6B5A2B
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .quadro{animation:surge .35s ease both}
+  }
+  @keyframes surge{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap topo-linha">
+    <div class="logo" id="logo">C</div>
+    <div>
+      <p class="sobrescrito">Portal da transparência</p>
+      <h1 class="marca" id="nomeGrupo">Confraria de Quinta</h1>
+      <p class="lema">Truco, cerveja e churrasco</p>
+    </div>
+  </div>
+</header>
+<div class="xadrez"></div>
+
+<main class="wrap">
+
+  <div class="painel">
+    <p class="saldo-rotulo">Saldo em caixa</p>
+    <p class="saldo" id="saldo">R$ 0,00</p>
+    <p class="saldo-nota" id="saldoNota">Atualizado a cada lançamento na planilha.</p>
+
+    <div class="cartoes">
+      <div class="cartao">
+        <h3>Arrecadado</h3>
+        <p id="arrecadado">R$ 0,00</p>
+        <small id="arrecadadoNota">—</small>
+      </div>
+      <div class="cartao">
+        <h3>Despesas</h3>
+        <p id="despesas">R$ 0,00</p>
+        <small id="despesasNota">—</small>
+      </div>
+      <div class="cartao">
+        <h3>Mensalidade</h3>
+        <p id="mensalidade">R$ 0,00</p>
+        <small id="mensalidadeNota">—</small>
+      </div>
+      <div class="cartao">
+        <h3>Mês corrente</h3>
+        <p id="mesCorrente">0/0</p>
+        <small id="mesCorrenteNota">—</small>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="cabeca">
+      <h2>Quem já pagou</h2>
+      <span id="periodo"></span>
+    </div>
+    <div class="rolagem">
+      <table class="toalha" id="toalha"></table>
+    </div>
+    <p class="legenda">
+      <span><i style="background:#C8802D"></i>Pago</span>
+      <span><i style="background:#fff;border:1px dashed #CFC8C0"></i>Em aberto</span>
+      <span><i style="background:#F4F2EE"></i>Ainda não venceu</span>
+    </p>
+  </section>
+
+  <section>
+    <div class="cabeca">
+      <h2>Prestação de contas</h2>
+      <span>Toda saída do caixa, com comprovante</span>
+    </div>
+    <div class="rolagem">
+      <table class="contas" id="tabelaDespesas"></table>
+    </div>
+  </section>
+
+  <section>
+    <div class="cabeca">
+      <h2>Últimos pagamentos recebidos</h2>
+      <span>Ordem de chegada</span>
+    </div>
+    <div class="rolagem">
+      <table class="contas" id="tabelaEntradas"></table>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <p id="rodapeAtualizacao">—</p>
+  <p>Dúvida em algum lançamento? Fale com a tesouraria no grupo.</p>
+</footer>
+
+<script>
+/* =====================================================================
+   1. CONFIGURAÇÃO — é só isto que você precisa mexer
+   ===================================================================== */
+const CONFIG = {
+  nomeGrupo: "Confraria de Quinta",
+  logoUrl: "logo.png",  // arquivo no mesmo repositório, ao lado do index.html
+  mensalidade: 45,
+
+  // No Google Sheets: Arquivo > Compartilhar > Publicar na web > escolha a aba > CSV.
+  // Cole aqui as duas URLs geradas. Enquanto estiverem vazias, a página mostra dados de exemplo.
+  csvEntradas: "https://docs.google.com/spreadsheets/d/e/2PACX-1vStQVTGRCKIzH3cT6HO7EA57ZPczkLG2C45p7QJA01UOeYbsITj36MQwfG0VhCIkU3keIf33k9WX1rB/pub?gid=703767224&single=true&output=csv",      // aba Lançamentos: data,membro,mes_ref,valor,comprovante
+  csvDespesas: "https://docs.google.com/spreadsheets/d/e/2PACX-1vStQVTGRCKIzH3cT6HO7EA57ZPczkLG2C45p7QJA01UOeYbsITj36MQwfG0VhCIkU3keIf33k9WX1rB/pub?gid=1129015843&single=true&output=csv",      // aba Despesas:    data,descricao,categoria,valor,comprovante
+};
+
+/* =====================================================================
+   2. UTILITÁRIOS
+   ===================================================================== */
+const BRL = v => v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const rotuloMes = ref => {
+  const [a,m] = ref.split("-");
+  return MESES[Number(m)-1] + "/" + a.slice(2);
+};
+const paraNumero = v => {
+  if (typeof v === "number") return v;
+  if (!v) return 0;
+  return Number(String(v).replace(/[R$\s.]/g,"").replace(",",".")) || 0;
+};
+const dataBR = iso => {
+  const d = new Date(iso + "T12:00:00");
+  return isNaN(d) ? iso : d.toLocaleDateString("pt-BR");
+};
+const refAtual = () => {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
+};
+
+/* =====================================================================
+   3. DADOS DE EXEMPLO (some assim que você preencher as URLs do CSV)
+   ===================================================================== */
+function dadosExemplo(){
+  const membros = ["Alvarus","BB","Botti","Cabeça","Cassius","Dentinho","Derso","Jansen","Jura",
+                   "Lele","Lombardi","Marcinho","Pedrin","Pilla","Sanches","Sanxeira","Thiagão","Tom","Zé"];
+  const refs = ["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08"];
+  const entradas = [];
+  membros.forEach((membro, i) => {
+    refs.forEach((ref, j) => {
+      const ultimo = j === refs.length - 1;
+      const atrasado = (i * 7 + j * 3) % 23 === 0;
+      if (atrasado || (ultimo && i % 5 === 3)) return;   // alguns em aberto
+      entradas.push({
+        data: ref + "-" + String(3 + ((i*2+j) % 12)).padStart(2,"0"),
+        membro, mes_ref: ref, valor: 45,
+        comprovante: "#"
+      });
+    });
+  });
+  const despesas = refs.map(ref => ({
+    data: ref + "-05",
+    descricao: "Aluguel do espaço — " + rotuloMes(ref),
+    categoria: "Aluguel", valor: 600, comprovante: "#"
+  }));
+  despesas.push({data:"2026-04-18", descricao:"Troca do botijão de gás", categoria:"Estrutura", valor:120, comprovante:"#"});
+  despesas.push({data:"2026-06-22", descricao:"Taxa de limpeza extra", categoria:"Estrutura", valor:80, comprovante:"#"});
+  return {entradas, despesas};
+}
+
+/* =====================================================================
+   4. LEITURA DO CSV PUBLICADO
+   ===================================================================== */
+function lerCSV(url){
+  return new Promise((resolve, reject) => {
+    Papa.parse(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), {
+      download: true, header: true, skipEmptyLines: true,
+      complete: r => resolve(r.data),
+      error: e => reject(e)
+    });
+  });
+}
+
+async function carregar(){
+  if (!CONFIG.csvEntradas || !CONFIG.csvDespesas) return {...dadosExemplo(), exemplo:true};
+  const [entradas, despesas] = await Promise.all([
+    lerCSV(CONFIG.csvEntradas), lerCSV(CONFIG.csvDespesas)
+  ]);
+  return {
+    entradas: entradas.filter(l => l.membro && l.mes_ref),
+    despesas: despesas.filter(l => l.descricao),
+    exemplo: false
+  };
+}
+
+/* =====================================================================
+   5. RENDERIZAÇÃO
+   ===================================================================== */
+function render({entradas, despesas, exemplo}){
+  document.title = "Portal da Transparência — " + CONFIG.nomeGrupo;
+  document.getElementById("nomeGrupo").textContent = CONFIG.nomeGrupo;
+  if (CONFIG.logoUrl) document.getElementById("logo").innerHTML =
+    '<img src="' + CONFIG.logoUrl + '" alt="Logo do grupo">';
+  else document.getElementById("logo").textContent = CONFIG.nomeGrupo.trim()[0].toUpperCase();
+
+  const totalEntradas = entradas.reduce((s,l) => s + paraNumero(l.valor), 0);
+  const totalDespesas = despesas.reduce((s,l) => s + paraNumero(l.valor), 0);
+  const saldo = totalEntradas - totalDespesas;
+
+  document.getElementById("saldo").textContent = BRL(saldo);
+  document.getElementById("arrecadado").textContent = BRL(totalEntradas);
+  document.getElementById("arrecadado" + "Nota").textContent = entradas.length + " mensalidades recebidas";
+  document.getElementById("despesas").textContent = BRL(totalDespesas);
+  document.getElementById("despesasNota").textContent = despesas.length + " saídas comprovadas";
+  document.getElementById("mensalidade").textContent = BRL(CONFIG.mensalidade);
+  document.getElementById("mensalidadeNota").textContent = "por pessoa, todo mês";
+
+  // --- eixos da grade
+  const refs = [...new Set(entradas.map(l => l.mes_ref))].sort();
+  const membros = [...new Set(entradas.map(l => l.membro.trim()))]
+    .sort((a,b) => a.localeCompare(b,"pt-BR"));
+  const pagos = new Set(entradas.map(l => l.membro.trim() + "|" + l.mes_ref));
+  const agora = refAtual();
+  const refMes = refs.includes(agora) ? agora : refs[refs.length-1];
+
+  const emDia = membros.filter(m => pagos.has(m + "|" + refMes)).length;
+  document.getElementById("mesCorrente").textContent = emDia + "/" + membros.length;
+  document.getElementById("mesCorrenteNota").textContent = "pagaram " + rotuloMes(refMes);
+  document.getElementById("periodo").textContent =
+    rotuloMes(refs[0]) + " a " + rotuloMes(refs[refs.length-1]) + " · " + membros.length + " pessoas";
+  document.getElementById("saldoNota").textContent =
+    "Depois de pagar o espaço, é o que está reservado para a festa de fim de ano.";
+
+  // --- grade tipo toalha xadrez
+  const t = document.getElementById("toalha");
+  let html = "<thead><tr><th class='nome'>Membro</th>";
+  refs.forEach(r => html += "<th>" + rotuloMes(r) + "</th>");
+  html += "</tr></thead><tbody>";
+  membros.forEach(m => {
+    html += "<tr><th class='nome' scope='row'>" + m + "</th>";
+    refs.forEach(r => {
+      const pago = pagos.has(m + "|" + r);
+      const futuro = r > agora;
+      const classe = pago ? "pago" : (futuro ? "futuro" : "aberto");
+      const texto = pago ? "pago" : (futuro ? "ainda não venceu" : "em aberto");
+      html += "<td><span class='quadro " + classe + "' tabindex='0' role='img' aria-label='" +
+              m + ", " + rotuloMes(r) + ": " + texto + "' title='" + texto + "'></span></td>";
+    });
+    html += "</tr>";
+  });
+  t.innerHTML = html + "</tbody>";
+
+  // --- prestação de contas
+  const d = document.getElementById("tabelaDespesas");
+  let hd = "<thead><tr><th>Data</th><th>Descrição</th><th>Tipo</th><th class='valor'>Valor</th><th>Comprovante</th></tr></thead><tbody>";
+  [...despesas].sort((a,b) => (b.data||"").localeCompare(a.data||"")).forEach(l => {
+    const cat = (l.categoria||"").toLowerCase();
+    const cls = cat.includes("alug") ? "aluguel" : (cat.includes("festa") ? "festa" : "");
+    hd += "<tr><td>" + dataBR(l.data) + "</td><td>" + l.descricao +
+          "</td><td><span class='etiqueta " + cls + "'>" + (l.categoria||"Outros") +
+          "</span></td><td class='valor'>" + BRL(paraNumero(l.valor)) + "</td><td>" +
+          (l.comprovante ? "<a class='recibo' href='" + l.comprovante + "' target='_blank' rel='noopener'>ver recibo</a>" : "—") +
+          "</td></tr>";
+  });
+  d.innerHTML = hd + "</tbody>";
+
+  // --- últimos pagamentos
+  const e = document.getElementById("tabelaEntradas");
+  let he = "<thead><tr><th>Data</th><th>Membro</th><th>Referência</th><th class='valor'>Valor</th><th>Comprovante</th></tr></thead><tbody>";
+  [...entradas].sort((a,b) => (b.data||"").localeCompare(a.data||"")).slice(0,12).forEach(l => {
+    he += "<tr><td>" + dataBR(l.data) + "</td><td>" + l.membro + "</td><td>" + rotuloMes(l.mes_ref) +
+          "</td><td class='valor'>" + BRL(paraNumero(l.valor)) + "</td><td>" +
+          (l.comprovante ? "<a class='recibo' href='" + l.comprovante + "' target='_blank' rel='noopener'>ver recibo</a>" : "—") +
+          "</td></tr>";
+  });
+  e.innerHTML = he + "</tbody>";
+
+  document.getElementById("rodapeAtualizacao").textContent =
+    "Página carregada em " + new Date().toLocaleString("pt-BR") +
+    ". Os números vêm direto da planilha da tesouraria.";
+
+  if (exemplo){
+    const aviso = document.createElement("div");
+    aviso.className = "aviso";
+    aviso.textContent = "Dados de exemplo. Preencha csvEntradas e csvDespesas em CONFIG, no topo do arquivo, para puxar a planilha de verdade.";
+    document.querySelector("main").prepend(aviso);
+  }
+}
+
+carregar()
+  .then(render)
+  .catch(() => {
+    document.querySelector("main").innerHTML =
+      "<div class='aviso'>Não deu para ler a planilha. Confira se as duas abas continuam publicadas na web em formato CSV.</div>";
+  });
+</script>
+</body>
+</html>
