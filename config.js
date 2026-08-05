@@ -25,7 +25,7 @@ const CONFIG = {
 
   // Link do Google Maps do espaço de festas.
   localizacaoUrl: "https://maps.app.goo.gl/g2F3XFA6XpAoWhxQ9?g_st=iw",
-  localizacaoNome: "Espaço de festas",
+  localizacaoNome: "Espaço de festas - Recanto itapoa",
 
   // Apelidos dos membros ativos. Vem publicado da planilha (csvMembros,
   // logo abaixo) — não edite a lista aqui. O array serve só de reserva,
